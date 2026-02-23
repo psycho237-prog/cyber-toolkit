@@ -1,0 +1,24 @@
+name: Incremental Toolkit Update
+
+on:
+  schedule:
+    - cron: '0 0,12 * * *' # Twice daily: Midnight and Noon UTC
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Release Next Tool
+        run: python toolkit_builder.py
+
+      - name: Commit and Push
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Update toolkit: Added new module/resource ($(date +'%Y-%m-%d %H:%M'))" || exit 0
+          git push origin main
